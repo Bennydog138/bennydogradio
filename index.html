@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bennydog Radio - Live Stream</title>
+    <style>
+        /* Base Resets & Premium Color Palette */
+        :root {
+            --bg-dark: #0a0a0a;
+            --panel-dark: #121212;
+            --accent-blue: #00d2ff;
+            --accent-purple: #0066ff;
+            --text-white: #ffffff;
+            --text-grey: #a0a0a0;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-shadow: border-box;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Roboto, sans-serif;
+            background-color: var(--bg-dark);
+            color: var(--text-white);
+            overflow-x: hidden;
+            padding-bottom: 280px; /* Adjusted to give comfortable room for the interactive iframe hub */
+        }
+
+        /* Top Utility Bar */
+        .top-bar {
+            background-color: #000000;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 40px;
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            border-bottom: 1px solid #1a1a1a;
+        }
+
+        .ticker { color: var(--text-grey); }
+        .ticker span { color: var(--text-white); font-weight: bold; }
+        
+        .top-links a {
+            color: var(--text-grey);
+            text-decoration: none;
+            margin-left: 20px;
+            transition: color 0.2s;
+        }
+        .top-links a:hover { color: var(--accent-blue); }
+
+        /* Main Header Navigation */
+        .main-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 40px;
+            background: rgba(10, 10, 10, 0.9);
+            position: absolute;
+            width: 100%;
+            z-index: 10;
+        }
+
+        /* BENNYDOG RADIO LOGO DESIGN */
+        .logo {
+            font-size: 22px;
+            font-weight: 800;
+            letter-spacing: 0.5px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            text-transform: uppercase;
+            font-family: 'Arial Black', Gadget, sans-serif;
+        }
+        
+        .logo-icon {
+            background: linear-gradient(135deg, var(--accent-purple), var(--accent-blue));
+            color: white;
+            padding: 10px 14px;
+            border-radius: 12px;
+            font-size: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 15px rgba(0, 102, 255, 0.4);
+            font-weight: 900;
+        }
+
+        .logo-text-highlight {
+            background: linear-gradient(to right, #ffffff, #dcdcdc);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .main-nav {
+            display: flex;
+            list-style: none;
+            gap: 25px;
+        }
+
+        .main-nav a {
+            color: var(--text-white);
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .main-nav a:hover { color: var(--accent-blue); }
+
+        .player-btn {
+            background: linear-gradient(135deg, var(--accent-purple), var(--accent-blue));
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            font-weight: bold;
+            border-radius: 6px;
+            cursor: pointer;
+            text-transform: uppercase;
+            font-size: 12px;
+            letter-spacing: 1px;
+            box-shadow: 0 4px 15px rgba(0, 102, 255, 0.3);
+            transition: transform 0.2s;
+        }
+        .player-btn:hover {
+            transform: scale(1.05);
+        }
+
+        /* Immersive Background Hero Section */
+        .hero {
+            position: relative;
+            height: 80vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            background: linear-gradient(rgba(0,0,0,0.5), rgba(10,10,10,1)), url('https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?q=80&w=1920') center/cover no-repeat;
+            padding-top: 80px;
+        }
+
+        .genre-badge {
+            border: 1px solid var(--accent-blue);
+            color: var(--accent-blue);
+            padding: 4px 15px;
+            border-radius: 20px;
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: 20px;
+            background: rgba(0, 210, 255, 0.1);
+        }
+
+        .show-title {
+            font-size: 56px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: 15px;
+        }
+
+        .presenter {
+            font-size: 14px;
+            color: var(--text-grey);
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+        }
+
+        /* Schedule Container Layout Grid */
+        .schedule-section {
+            background-color: var(--panel-dark);
+            max-width: 1100px;
+            margin: -50px auto 100px auto;
+            position: relative;
+            z-index: 5;
+            display: flex;
+            border-radius: 4px;
+            overflow: hidden;
+            border: 1px solid #1f1f1f;
+        }
+
+        .days-column {
+            background-color: #161616;
+            width: 30%;
+        }
+
+        .day-tab {
+            padding: 25px;
+            text-align: center;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            border-bottom: 1px solid #222;
+            cursor: pointer;
+            color: var(--text-grey);
+        }
+
+        .day-tab.active {
+            background-color: #1a233a;
+            color: var(--accent-blue);
+            border-left: 4px solid var(--accent-blue);
+        }
+
+        .time-slots {
+            width: 70%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .slot {
+            display: flex;
+            justify-content: space-around;
+            padding: 25px;
+            border-bottom: 1px solid #1a1a1a;
+            font-size: 15px;
+            color: var(--text-grey);
+        }
+        .slot:last-child { border-bottom: none; }
+        .slot span.time { color: var(--text-white); font-weight: 600; }
+
+        /* PERSISTENT HUB PLAYER PANEL CONTAINER */
+        .live-music-player {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 270px; /* Tall enough to map your 250px high iframe dashboard cleanly */
+            background-color: #050505;
+            border-top: 2px solid #1a1a1a;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 40px;
+            z-index: 100;
+            box-shadow: 0 -10px 30px rgba(0, 0, 0, 0.7);
+        }
+
+        .player-track-details {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            width: 320px;
+        }
+
+        .player-album-art {
+            width: 65px;
+            height: 65px;
+            background: linear-gradient(45deg, var(--accent-purple), var(--accent-blue));
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            box-shadow: 0 0 15px rgba(0, 102, 255, 0.2);
+        }
+
+        .player-metadata {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .player-metadata .track-status {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 10px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--accent-blue);
+            font-weight: bold;
+        }
+
+        /* Pulsating Live Dot Animation */
+        .live-pulse-dot {
+            width: 7px;
+            height: 7px;
+            background-color: var(--accent-blue);
+            border-radius: 50%;
+            box-shadow: 0 0 0 0 rgba(0, 210, 255, 0.7);
+            animation: pulse-glow 1.6s infinite;
+        }
+
+        @keyframes pulse-glow {
+            0% {
+                transform: scale(0.95);
+                box-shadow: 0 0 0 0 rgba(0, 210, 255, 0.7);
+            }
+            70% {
+                transform: scale(1);
+                box-shadow: 0 0 0 6px rgba(0, 210, 255, 0);
+            }
+            100% {
+                transform: scale(0.95);
+                box-shadow: 0 0 0 0 rgba(0, 210, 255, 0);
+            }
+        }
+
+        .player-metadata .station-heading {
+            font-size: 15px;
+            font-weight: 700;
+            color: var(--text-white);
+            letter-spacing: 0.3px;
+        }
+
+        .player-metadata .stream-subtext {
+            font-size: 12px;
+            color: var(--text-grey);
+        }
+
+        /* Embedded Iframe Container Wrapper */
+        .live-stream-engine {
+            width: 575px;
+            height: 250px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background: #0d0d0d;
+            border-radius: 8px;
+            overflow: hidden;
+            border: 1px solid #1a1a1a;
+        }
+
+        .zeno-credit-link {
+            display: block; 
+            font-size: 0.8em; 
+            line-height: 12px; 
+            color: var(--text-grey); 
+            text-decoration: none;
+            margin-top: 4px;
+        }
+        .zeno-credit-link:hover { color: var(--accent-blue); }
+
+        .player-spec-labels {
+            width: 320px;
+            text-align: right;
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+
+        .player-spec-labels .bitrate {
+            color: var(--text-white);
+            font-size: 12px;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+        }
+
+        .player-spec-labels .format {
+            color: var(--text-grey);
+            font-size: 11px;
+            text-transform: uppercase;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Top Utility Elements Tier -->
+    <div class="top-bar">
+        <div class="ticker">Status: <span>STATION ONLINE</span></div>
+        <div class="top-links">
+            <a href="#">Contacts</a>
+            <a href="#">Team</a>
+            <a href="#">Schedule</a>
+        </div>
+    </div>
+
+    <!-- Main Navigation Header Tier -->
+    <header class="main-header">
+        <div class="logo">
+            <span class="logo-icon">📻</span> 
+            <span class="logo-text-highlight">Bennydog</span>_Radio
+        </div>
+        <nav>
+            <ul class="main-nav">
+                <li><a href="#">Home</a></li>
+                <li><a href="#">Shows</a></li>
+                <li><a href="#">Schedule</a></li>
+                <li><a href="#">Podcasts</a></li>
+            </ul>
+        </nav>
+        <button class="player-btn">Listen Live</button>
+    </header>
+
+    <!-- Main Background Hero Display Panel -->
+    <section class="hero">
+        <div class="genre-badge">Gaming & Music Mix</div>
+        <h1 class="show-title">Bennydog On Air</h1>
+        <p class="presenter">Streaming Live 24/7</p>
+    </section>
+
+    <!-- Mid-Page Program Schedule Block Grid -->
+    <section class="schedule-section">
+        <div class="days-column">
+            <div class="day-tab">Weekdays</div>
+            <div class="day-tab active">Week weekends</div>
+        </div>
+        <div class="time-slots">
+            <div class="slot">
+                <span class="time">12:00 PM</span>
+                <span>⟶</span>
+                <span class="time">3:00 PM</span>
+            </div>
+            <div class="slot">
+                <span class="time">6:00 PM</span>
+                <span>⟶</span>
+                <span class="time">9:00 PM</span>
+            </div>
+        </div>
+    </section>
+
+
+    <!-- PERSISTENT LIVE HUB FOOTER PANEL -->
+    <div class="live-music-player">
+        
+        <!-- Left Side: Interactive Track/Station Content Info Block -->
+        <div class="player-track-details">
+            <div class="player-album-art">
+                📻
+            </div>
+            <div class="player-metadata">
+                <div class="track-status">
+                    <div class="live-pulse-dot"></div> On Air Live
+                </div>
+                <div class="station-heading">Bennydog Radio Feed</div>
+                <div class="stream-subtext">Main Audio Mix</div>
+            </div>
+        </div>
+
+        <!-- Center Side: Official Interactive Iframe Module Hub -->
+        <div class="flex-center-column" style="display: flex; flex-direction: column; align-items: center;">
+            <div class="live-stream-engine">
+                <iframe src="https://zeno.fm/player/bennydog-radio" width="575" height="250" frameborder="0" scrolling="no"></iframe>
+            </div>
+            <a href="https://zeno.fm/" target="_blank" class="zeno-credit-link">A Zeno.FM Station</a>
+        </div>
+        
+        <!-- Right Side: Stream Quality Output Metrics Data -->
+        <div class="player-spec-labels">
+            <div class="bitrate">128 KBPS</div>
+            <div class="format">Stereo • MP3 Stream</div>
+        </div>
+
+    </div>
+
+</body>
+</html>
